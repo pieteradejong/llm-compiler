@@ -31,6 +31,14 @@ One sitting, ~30 minutes.
 
 Goal here is not volume. It's catching bad compilation habits while they're still cheap to fix.
 
+### Candidate source feeds
+
+- [ ] **X** — no local pull tool yet; likely manual export/copy into `raw/` for now
+- [ ] **Google Docs** — `~/dev/projects/google_docs_backup` already exists and looks purpose-built for this; check whether it can drop files straight into `raw/`
+- [ ] **Apple Notes** — `~/dev/projects/apple-inotes` already exists likewise; same check
+
+Both `google_docs_backup` and `apple-inotes` were active as of Aug 26, 2026 per the project-recency scan — worth checking whether they can be pointed at `raw/` directly instead of ingesting from an intermediate export location.
+
 ## Phase 3 — Build the capture habit
 
 Weeks 2–4.
@@ -59,3 +67,12 @@ Months 2–3.
 
 - [ ] Monthly manual audit — a bad source silently touches everything downstream, so don't rely on the compiler to catch its own errors
 - [ ] Revisit `CLAUDE.md` periodically as goals/projects change; it's a living document, not a one-time setup artifact
+
+## Integrity checks (backup_and_synthesize)
+
+Data-integrity checks for `projects/backup_and_synthesize/`, not application tests — there's no app code, just data plus a SQLite index. Priority 1, the git-safety guard blocking any commit of private-data paths, is already built (`.githooks/pre-commit`, independent of `.gitignore`). The rest are one-off manual checks today; worth automating once the pipeline becomes repeated (X export lands, or periodic re-syncs of Google Docs/Apple Notes begin) rather than a single migration.
+
+- [ ] **Manifest-to-file consistency** — for every entry in `index/*.json`, assert the file path it points to actually exists on disk. Would have caught the `attachments/` folder discrepancy automatically instead of by manual inspection.
+- [ ] **Row-count parity** — `combined.db` row count should always equal the sum of raw file counts per source (115 + 339 = 454 as of the 2026-08-26 merge). Cheap, catches silent data loss on any re-export or re-merge.
+- [ ] **FTS5 search correctness** — pick 2–3 known keywords from specific sheets/notes, assert `MATCH` returns those exact `id`s. Catches index corruption or a schema change silently returning zero results.
+- [ ] **Raw-data immutability** — hash `raw/` before and after any script touches the vault; assert unchanged. Turns "raw data is untouched" from a rule followed manually into something enforced.

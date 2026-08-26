@@ -1,0 +1,23 @@
+#!/bin/sh
+# Blocks any commit that stages files under the vault's private-data paths.
+#
+# This is defense in depth, checked independently of .gitignore — so an
+# accidental .gitignore edit, or a `git add -f`, can't silently reopen this
+# hole. Keep this pattern list in sync with the top of .gitignore.
+
+forbidden_regex='^(raw/|wiki/|output/|projects/|CLAUDE\.md$)'
+
+staged=$(git diff --cached --name-only --diff-filter=ACM)
+
+blocked=$(printf '%s\n' "$staged" | grep -E "$forbidden_regex")
+
+if [ -n "$blocked" ]; then
+    echo "COMMIT BLOCKED: staged file(s) match private-data paths (raw/, wiki/, output/, projects/, CLAUDE.md):" >&2
+    printf '%s\n' "$blocked" >&2
+    echo "" >&2
+    echo "These must never be committed to this public repo. If this was accidental, unstage with:" >&2
+    echo "  git restore --staged <file>" >&2
+    exit 1
+fi
+
+exit 0
