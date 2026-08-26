@@ -6,7 +6,8 @@
 forbidden_regex='^(raw/|wiki/|output/|projects/|CLAUDE\.md$)'
 zero=0000000000000000000000000000000000000000
 
-while read local_ref local_sha remote_ref remote_sha; do
+# shellcheck disable=SC2034 # local_ref/remote_ref document git's pre-push stdin format; unused by design
+while read -r local_ref local_sha remote_ref remote_sha; do
     [ "$local_sha" = "$zero" ] && continue
 
     if [ "$remote_sha" = "$zero" ]; then
