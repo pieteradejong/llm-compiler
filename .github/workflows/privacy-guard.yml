@@ -1,0 +1,42 @@
+name: Privacy Guard
+
+on:
+  push:
+    branches: ["**"]
+  schedule:
+    # Full-history sweep, independent of what any individual push touched —
+    # catches anything that slipped in before this workflow existed, or via
+    # a route (force-push, direct API commit) the incremental check misses.
+    - cron: "0 6 * * 1"
+  workflow_dispatch: {}
+
+jobs:
+  scan-for-private-paths:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan for private-data paths
+        run: |
+          set -e
+          forbidden_regex='^(raw/|wiki/|output/|projects/|CLAUDE\.md$)'
+          zero="0000000000000000000000000000000000000000"
+
+          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.event.before }}" != "$zero" ]; then
+            range="${{ github.event.before }}..${{ github.event.after }}"
+          else
+            # New branch, or a schedule/manual full-history sweep.
+            range="$(git rev-list --max-parents=0 HEAD)..HEAD"
+          fi
+
+          blocked=$(git log --name-only --format= "$range" | grep -E "$forbidden_regex" | sort -u || true)
+
+          if [ -n "$blocked" ]; then
+            echo "::error::Private-data paths found in git history:"
+            echo "$blocked"
+            exit 1
+          fi
+
+          echo "Clean — no private-data paths found."

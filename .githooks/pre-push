@@ -1,0 +1,29 @@
+#!/bin/sh
+# Second layer behind pre-commit: blocks a push if any commit being pushed
+# touches the vault's private-data paths. Catches a commit made with
+# --no-verify (which bypasses pre-commit) before it reaches GitHub.
+
+forbidden_regex='^(raw/|wiki/|output/|projects/|CLAUDE\.md$)'
+zero=0000000000000000000000000000000000000000
+
+while read local_ref local_sha remote_ref remote_sha; do
+    [ "$local_sha" = "$zero" ] && continue
+
+    if [ "$remote_sha" = "$zero" ]; then
+        range="$local_sha"
+    else
+        range="$remote_sha..$local_sha"
+    fi
+
+    blocked=$(git log --name-only --format= "$range" | grep -E "$forbidden_regex" | sort -u)
+
+    if [ -n "$blocked" ]; then
+        echo "PUSH BLOCKED: commit(s) being pushed touch private-data paths:" >&2
+        printf '%s\n' "$blocked" >&2
+        echo "" >&2
+        echo "This should already have been caught by pre-commit — investigate before pushing." >&2
+        exit 1
+    fi
+done
+
+exit 0

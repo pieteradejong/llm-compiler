@@ -62,6 +62,22 @@ And this requires Claude Desktop and a paid plan. The scheduled tasks and file s
 
 Build with those constraints in mind and the system earns its cost quickly. Ignore them and you will rebuild the filing cabinet you started with.
 
+## Privacy and safety, if this repo is public
+
+This vault fills with personal notes, project data, and a `CLAUDE.md` full of information about you. If the repo hosting the system (like this one) is public, that data must never enter it.
+
+`.gitignore` excludes `raw/`, `wiki/`, `output/`, `projects/`, and `CLAUDE.md` by default — only the system itself (this README, the roadmap, prompts) is meant to be public.
+
+`.githooks/pre-commit` and `.githooks/pre-push` back that up: they block any commit or push touching those paths, independent of `.gitignore`, so an accidental edit to that file alone can't reopen the hole.
+
+**These hooks do not activate automatically on a fresh clone.** Their activation (`core.hooksPath`) lives in local git config, which is not committed. After cloning this repo anywhere new, run:
+
+```bash
+git config core.hooksPath .githooks
+```
+
+before making any commits. Until that command runs, the hook files are present but inert. Also worth knowing: `git commit --no-verify` bypasses `pre-commit` entirely — the hooks are a safety net for mistakes, not a guarantee against a deliberate bypass.
+
 ## The prompts that run the system
 
 For those who want to build this today.
