@@ -1,0 +1,10 @@
+# Personal vault content — never committed to this public repo.
+# This repo is the system/methodology; the data stays local.
+raw/
+wiki/
+output/
+projects/
+CLAUDE.md
+
+# OS / editor cruft
+.DS_Store
