@@ -8,3 +8,13 @@ CLAUDE.md
 
 # OS / editor cruft
 .DS_Store
+
+# --- added 2026-09-01 (workspace audit): baseline patterns that were missing ---
+.env
+.env.*
+!.env.example
+!.env.template
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.template
