@@ -1,5 +1,11 @@
 name: security
-on: [push, pull_request, workflow_dispatch]
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+  # Weekly full-history scan, which the removed gitleaks.yml used to do (Mondays 06:00 UTC).
+  schedule:
+    - cron: "0 6 * * 1"
 permissions:
   contents: read
 jobs:
