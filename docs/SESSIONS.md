@@ -10,4 +10,5 @@ private goes here.
 - **Changed:** `gitleaks.yml` removed; `security.yml` gains its Monday 06:00 UTC schedule
   (`8ad4bfb`).
 - **Verified:** push, `workflow_dispatch` and Privacy Guard runs on `8ad4bfb` all green.
+- **Records:** `docs/DECISIONS.md` #1, this log, and `CHANGELOG.md` (new).
 - **Not touched:** the uncommitted `ROADMAP.md` edit, and the gitignored vault files.
